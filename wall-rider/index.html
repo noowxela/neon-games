@@ -33,8 +33,8 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .bar i{display:block;height:100%;width:100%;transform-origin:0 50%;background:var(--c)}
 .gauge,#radar{transition:opacity .4s}.film .gauge{opacity:0}
 .graze .bar{outline:2px solid var(--ink);outline-offset:2px}
-.boost{position:absolute;right:16px;bottom:22px;width:84px;height:84px;border-radius:50%;border:2px solid var(--c);background:#03070c99;font:22px var(--big);pointer-events:auto;touch-action:none;display:none}
-@media(pointer:coarse){.boost{display:block}}
+.stick{position:fixed;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:2px solid var(--c);background:#03070c66;opacity:.75}.stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--c);opacity:.8}
+.stick.up{box-shadow:0 0 34px var(--c)}.stick.down{border-style:dashed}.stick p{display:none}.stick.idle{position:absolute;left:50%;bottom:128px;margin:0 0 0 -66px;opacity:.95}.stick.idle p{display:block;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin:0 0 8px;white-space:nowrap;font:18px/1.3 var(--big);text-align:center;text-shadow:0 0 6px #000,0 0 12px #000}
 #radar{position:absolute;left:16px;bottom:18px;width:128px;height:128px}
 .two+#radar{left:50%;transform:translateX(-50%)}
 #msg{position:absolute;left:16px;right:16px;top:19%;text-align:center;font:clamp(44px,9vw,92px)/1.05 var(--big);text-shadow:0 0 30px var(--me)}
@@ -69,18 +69,19 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:1
 .tune button{background:#ffffff14;font-size:22px;line-height:1}.tune button:disabled{opacity:.3;cursor:default}.tune button:not(:disabled):hover{background:#ffffff2b}
 .cells{display:flex;gap:4px}.cells i{flex:1;height:12px;transform:skewX(-24deg);background:#ffffff24}.cells i.on{background:var(--me)}
 .tune small{font-size:14px;color:var(--dim)}
+#garage form{padding-bottom:0!important}#fix{position:sticky;bottom:0;z-index:2;margin:0 -12px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#03070c 70%,#03070c00)}#fix .go{margin:0}
 #left{margin:0 0 10px;color:var(--dim);font-size:15px}
 .two-btn{display:flex;gap:8px}
 #lobby{background:linear-gradient(0deg,#03070ce6,#03070c99)}#lobby>div{margin:auto;width:min(760px,100%);padding:20px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:center}
 #lobby h2{font:400 clamp(38px,7vw,56px)/1.1 var(--big);margin:0}#lobby p{margin:0;color:var(--dim)}#qr{grid-row:1/span 5;width:min(300px,38vw);background:#fff;padding:12px}#qr svg{display:block;width:100%}
-#lobby #lCode b{font:26px/1 var(--big);color:var(--ink);letter-spacing:.12em}#seats{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}#seats li{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;background:#ffffff14;color:var(--dim)}#seats li.on{color:var(--ink)}
-#lobby .go{margin:6px 0 10px}.go:disabled{opacity:.4;cursor:default}#lobby.pad>div,#lobby.off>div{grid-template-columns:minmax(0,1fr);width:min(420px,100%);text-align:center}.pad #qr,.off #qr,.off #seats,.off #lCode,.off #bStart{display:none}#bTune{display:none}.pad #bTune{display:block}
+#lobby #lCode b{font:26px/1 var(--big);color:var(--ink);letter-spacing:.12em}#seats{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}#seats li{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;background:#ffffff14;color:var(--dim)}#seats li.on{color:var(--ink)}#seats li{flex-wrap:wrap}#seats small{width:100%;font-size:14px;line-height:1.4;color:var(--dim)}#seats li.wait{color:var(--ink);background:#ffffff24}#seats li.new{animation:joined 1.2s ease-out both}@keyframes joined{0%{background:var(--ink);color:#03070c}100%{background:#ffffff14;color:var(--ink)}}
+#lobby .go{margin:6px 0 10px}.go:disabled{opacity:.4;cursor:default}#lobby.bay{background:linear-gradient(90deg,#03070cf2 0,#03070cd9 44%,#03070c00 66%)}@media(min-width:900px){#lobby.bay>div{margin:auto auto auto 4vw;width:min(620px,50vw);grid-template-columns:minmax(150px,34%) minmax(0,1fr);gap:8px 24px}.bay #qr{width:100%}}#lobby.pad>div,#lobby.off>div{grid-template-columns:minmax(0,1fr);width:min(420px,100%);text-align:center}.gate #bLeave,.gate #bTune,.gate #lCode,.gate #seats,.gate #bot{display:none!important}.pad #qr,.off #qr,.off #seats,.off #lCode,.off #bStart{display:none}#bTune{display:none}.pad #bTune{display:block}
 #top{text-shadow:0 0 6px #000,0 0 14px #000}#tags b{position:fixed;left:0;top:0;font:18px/1 var(--big);white-space:nowrap;text-shadow:0 0 6px #000,0 0 12px #000;pointer-events:none}#tags .bot{font-size:15px;opacity:.8}
 .all{flex-wrap:wrap;gap:4px 22px!important;padding-right:104px}.all span{display:flex;gap:8px;align-items:center;color:var(--c)}.all .pips i.on{background:var(--c)!important;box-shadow:0 0 12px var(--c)!important}
 .host #radar{width:min(230px,26vh);height:min(230px,26vh)}
 @media(max-width:620px){#lobby>div{grid-template-columns:minmax(0,1fr);text-align:center}#qr{grid-row:auto;width:min(240px,70vw);margin:auto}.all{font-size:16px;gap:4px 12px!important;padding-right:92px}.all .pips{gap:3px}.all .pips i{width:7px!important}}
 @media(max-width:620px){#garage{top:36%;background:#03070cf5}#garage form{margin:0;padding-block:16px}#garage h2{font-size:38px;margin-bottom:8px}#garage fieldset{margin-bottom:6px}.sw i{width:22px;height:22px}#menu{background:linear-gradient(0deg,#03070cf5 52%,#03070c00 72%)}#menu form{margin:auto 0 0}
-#radar{width:92px;height:92px;left:12px}.gauge{width:42%;padding-inline:12px}.gauge p{font-size:26px}.gauge small{font-size:13px;margin-left:4px}.boost{width:74px;height:74px;right:12px}#top{justify-content:flex-start;left:14px;gap:12px;font-size:22px}.pips i{width:13px}}
+#radar{width:92px;height:92px;left:12px}.gauge{width:42%;padding-inline:12px}.gauge p{font-size:26px}.gauge small{font-size:13px;margin-left:4px}#top{justify-content:flex-start;left:14px;gap:12px;font-size:22px}.pips i{width:13px}}
 @media(max-width:760px) and (orientation:portrait){#panes.two{grid-template:1fr 1fr/1fr}.two .pane+.pane{border-left:0;border-top:2px solid #ffffff30}.two+#radar{bottom:calc(50% - 46px);left:12px;transform:none}}
 @media(max-height:560px){h1{font-size:44px}#menu>form>p{margin-bottom:8px}fieldset{margin-bottom:5px}.go{margin:8px 0;height:48px}#radar{width:88px;height:88px}}
 </style>
@@ -112,8 +113,8 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:1
   <h2>车库</h2>
   <div id="gopts"></div>
   <p id="left"></p>
-  <button class="go" id="bDone" type="submit"><span>完成</span></button>
   <div class="two-btn"><button class="ghost" id="bRand" type="button">随机搭配</button><button class="ghost" id="bDef" type="button">恢复默认</button></div>
+  <div id="fix"><button class="go" id="bDone" type="submit"><span>完成</span></button></div>
 </form></div>
 <div id="lobby" class="sheet" hidden><div>
   <div id="qr" role="img" aria-label="扫码加入的二维码"></div>
@@ -153,9 +154,11 @@ cfg.bikes=[0,1].map(i=>{const b=Object.assign(stock(),cfg.bikes?.[i]); if(!Objec
 const net={role:null,room:null,code:'',seats:[null,null,null,null],pads:{},looks:[],hist:[],round:0};   // role: 'host' = the computer that runs a phone match, 'pad' = a phone
 let me=0, quiet=false;                          // me = the rider this screen follows; quiet = replaying moves, no sound or sparks
 const isPad=()=>net.role==='pad', isHost=()=>net.role==='host', phoney=()=>cfg.mode==='phone'&&!!net.role&&state!=='menu'&&state!=='garage';
+const inBay=()=>state==='garage'||!!net.show;     // net.show = the bikes of everyone who has joined, lined up on the computer's screen
 let gar=0, cols=[];                             // gar = whose bike is on the stand; cols = light colour of every rider
 const far=(a,b)=>{const q=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),x=q(a),y=q(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
 function palette(){
+  if(net.show){cols=[0,1,2,3].map(i=>COLORS[net.show.list[i]?.look.color||'cyan'][0]);return {me:THEMES[cfg.theme].me,foe:THEMES[cfg.theme].css}}
   if(phoney()&&net.looks.length){cols=[0,1,2,3].map(i=>COLORS[net.looks[i]?.color||'cyan'][0]);return {me:isPad()?COLORS[net.looks[me]?.color||'cyan'][1]:THEMES[cfg.theme].me,foe:THEMES[cfg.theme].css}}
   const T=THEMES[cfg.theme], own=i=>COLORS[cfg.bikes[i].color]||[T.riders[i],i?T.css:T.me];
   const a=own(0); let b=own(1); if(far(a[0],b[0])<.3) b=[T.riders[1],T.css]; if(far(a[0],b[0])<.3) b=[T.riders[0],T.me];
@@ -165,7 +168,7 @@ function palette(){
   cols=[a[0],...s[0]]; if(duel) cols[1]=b[0]; if(state==='garage') cols[0]=gar?b[0]:a[0];
   return {me:state==='garage'&&gar?b[1]:a[1],foe:cfg.mode==='duel'?b[1]:s[1]};
 }
-const lookOf=i=>phoney()&&net.looks[i]?net.looks[i]:state==='garage'?cfg.bikes[gar]:i===0||(i===1&&cfg.mode==='duel'&&state!=='menu')?cfg.bikes[i]:{...stock(),body:cfg.theme==='ember'?'sharp':i===3?'full':'round',wheel:['ring','ring','spoke','turbine'][i]};
+const lookOf=i=>net.show?net.show.list[i]?.look||stock():phoney()&&net.looks[i]?net.looks[i]:state==='garage'?cfg.bikes[gar]:i===0||(i===1&&cfg.mode==='duel'&&state!=='menu')?cfg.bikes[i]:{...stock(),body:cfg.theme==='ember'?'sharp':i===3?'full':'round',wheel:['ring','ring','spoke','turbine'][i]};
 const save=()=>{try{localStorage.setItem('wallrider',JSON.stringify(cfg))}catch{}};
 const OPTS=[['mode','模式',{solo:'单人',duel:'双人同屏',phone:'手机多人'}],['foes','对手',{1:'1 台',2:'2 台',3:'3 台'}],['level','难度',{easy:'新手',mid:'标准',hard:'高手'}],['theme','风格',{ice:'冰蓝',ember:'炽红'}]];
 for(const [k,,vals] of OPTS) if(!Object.hasOwn(vals,cfg[k])) cfg[k]=Object.keys(vals)[0];
@@ -373,7 +376,7 @@ function setup(demo){
 }
 function go(s){state=s;stateT=0;$('bSkip').hidden=s!=='count'||isPad()}
 function skip(){if(state==='count') introT=Math.max(introT,INTRO-.45)}
-function startMatch(){if(cfg.mode==='phone'&&!isHost()){openLobby();return} score=isHost()?[0,0,0,0,0]:[0,0];winner=-1;$('lobby').hidden=true;$('menu').hidden=true;$('pause').hidden=true;$('hud').hidden=false;$('bPause').hidden=false;paint();document.activeElement?.blur();startRound()}
+function startMatch(){if(cfg.mode==='phone'&&!isHost()){openLobby();return} net.show=null; score=isHost()?[0,0,0,0,0]:[0,0];winner=-1;$('lobby').hidden=true;$('menu').hidden=true;$('pause').hidden=true;$('hud').hidden=false;$('bPause').hidden=false;paint();document.activeElement?.blur();startRound()}
 let lastWin=-1;                                 // phone match: seat that took the round, 4 = the programs, -1 = nobody
 function startRound(){if(isHost()){net.round=(net.round||0)%1e6+1;roster();state='count';paint()} setup(false);panes();drawScore();go('count');introT=-STAND;introRate=score.some(Boolean)?1.7:1;say('');msg('')}
 const winName=w=>w===4?'程序':isPad()&&w===me?'你':'玩家 '+(w+1), hue=w=>w===4?'var(--foe)':COLORS[net.looks[w]?.color||'cyan'][1];
@@ -401,8 +404,9 @@ function pause(on){
   else if(!on&&state==='paused'){state=resume;$('pause').hidden=true;document.activeElement?.blur()}
 }
 let resume='play';
+function stand(n=1){introT=INTRO; clock=0; riders=[...Array(n)].map((_,i)=>{const r=makeRider(i,false),x=(i-(n-1)/2)*3.1; Object.assign(r,{x,y:GARY,z:1.38,h:0}); Object.assign(r.cur,{rx1:x,y1:GARY,rz1:10,rx2:x,y2:GARY,rz2:1.38,d1:0,d2:9}); return r})}
 function openGarage(){
-  state='garage'; introT=INTRO; clock=0; const r=makeRider(0,false); Object.assign(r,{x:0,y:GARY,z:1.38,h:0}); Object.assign(r.cur,{rx1:0,y1:GARY,rz1:10,rx2:0,y2:GARY,rz2:1.38,d1:0,d2:9}); riders=[r];
+  state='garage'; stand(); $('bDone').firstChild.textContent=isPad()?'确认这台摩托':'完成';
   $('menu').hidden=true;$('garage').hidden=false; paint(); drawGarage(); view.reset(); $('garage').scrollTop=0;
 }
 function closeGarage(){$('garage').hidden=true;state='menu';if(isPad()){backToWait();return}toMenu();paint();$('bGar').focus({preventScroll:true})}
@@ -432,12 +436,9 @@ function drawScore(){
 let paneEls=[];
 function panes(){
   const n=isHost()?0:cfg.mode==='duel'?2:1, box=$('panes'); document.documentElement.classList.toggle('host',isHost()); box.className=n>1?'two':''; hud.film=null;
-  box.innerHTML=[...Array(n)].map((_,i)=>`<div class="pane"><div class="gauge"><p><span></span><small>公里/时</small><small class="fl"></small></p><div class="bar"><i></i></div></div><button type="button" class="boost" aria-label="加速">加速</button></div>`).join('');
+  box.innerHTML=[...Array(n)].map((_,i)=>`<div class="pane"><div class="gauge"><p><span></span><small>公里/时</small><small class="fl"></small></p><div class="bar"><i></i></div></div><div class="stick" hidden><p>上拖加速，左右拖转弯，下拖刹车</p><i></i></div></div>`).join('');
   paneEls=[...box.children].map((el,i)=>{
-    const b=el.querySelector('.boost'),set=v=>e=>{e.preventDefault();e.stopPropagation();const r=riders[isPad()?me:i];if(r) r.tap=v};
-    b.addEventListener('pointerdown',set(true)); for(const t of ['pointerup','pointercancel','pointerleave']) b.addEventListener(t,set(false));
-    b.addEventListener('contextmenu',e=>e.preventDefault());
-    return {el,g:el.querySelector('.gauge'),v:el.querySelector('p span'),b:el.querySelector('.bar i'),f:el.querySelector('.fl')};
+    return {el,g:el.querySelector('.gauge'),v:el.querySelector('p span'),b:el.querySelector('.bar i'),f:el.querySelector('.fl'),s:el.querySelector('.stick'),k:el.querySelector('.stick i')};
   });
 }
 const rad=$('radar').getContext('2d');
@@ -456,7 +457,7 @@ function hud(){
 }
 let hudN=0;
 const KEYS={solo:[['A / D 或 ← / →','按住压弯转向'],['空格、W 或 ↑','按住加速'],['S 或 ↓','刹车，弯更急'],['贴着光墙骑','更快充能']],duel:[['玩家 1','A / D 压弯，W 加速，S 刹车'],['玩家 2','← / → 压弯，↑ 加速，↓ 刹车'],['贴着光墙骑','更快充能']],phone:[['每人一部手机','扫电脑上的二维码加入，最多 4 人'],['自己的画面','在手机上看，也在手机上操控'],['电脑','只显示整个竞技场']]};
-const TOUCH={solo:[['按住屏幕左侧或右侧','压弯转向'],['左右同时按住','刹车，弯更急'],['右下角按钮','按住加速'],['贴着光墙骑','更快充能']],duel:[['按住自己画面的左右侧','压弯转向'],['左右同时按住','刹车'],['加速按钮','按住加速'],['贴着光墙骑','更快充能']]}; TOUCH.phone=KEYS.phone;
+const TOUCH={solo:[['手指往上拖','加速'],['往左或往右拖','压弯转向'],['往下拖','刹车，弯更急'],['贴着光墙骑','更快充能']],duel:[['在自己的画面上往上拖','加速'],['往左或往右拖','压弯转向'],['往下拖','刹车'],['贴着光墙骑','更快充能']]}; TOUCH.phone=KEYS.phone;
 function paint(){
   const C=palette(),rs=document.documentElement; rs.style.setProperty('--me',C.me); rs.style.setProperty('--foe',C.foe); rs.classList.toggle('red',far(C.me,'#000000')<1.12);
   $('opts').innerHTML=OPTS.filter(([k])=>cfg.mode!=='duel'||k==='mode'||k==='theme').map(o=>o[0]==='foes'&&cfg.mode==='phone'?['foes','总车数',{1:'2 台',2:'3 台',3:'4 台'}]:o).map(([k,name,vals])=>`<fieldset><span id="l-${k}">${name}</span><div class="seg" role="group" aria-labelledby="l-${k}">${Object.entries(vals).map(([v,t])=>`<button type="button" id="o-${k}-${v}" data-k="${k}" data-v="${v}" aria-pressed="${cfg[k]===v}"><span>${t}</span></button>`).join('')}</div></fieldset>`).join('');
@@ -513,6 +514,7 @@ p=instanceMatrix*p;sd=instanceMatrix[3][0]*.37+instanceMatrix[3][2]*.61;
 #endif
 p=modelMatrix*p;w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 const GARY=500;                                 // the garage floats far above the arena, out of sight
+const stage={d:9,x:0,z:0};
 let view, burst=()=>{}, land=()=>{};
 function build(){
   const canvas=$('view'), gl=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
@@ -715,13 +717,13 @@ function build(){
   const look=new THREE.Vector3(), eye=new THREE.Vector3(); let menuT=0, garA=2.3, garIdle=9;
   view={
     reset(){const T=THEMES[cfg.theme];env.set(T.env);sky.set(T.sky);palette();glowEnv.color.copy(env).multiplyScalar(2.2);units.forEach((u,i)=>{u.color.set(cols[i]); const b=lookOf(i), q={black:['#11161c',.85,.24],matte:['#1c2026',.25,.75],silver:['#9aa6b4',1,.2],tint:[null,.8,.26]}[b.skin]; u.body.userData.fit(b);u.ref.userData.fit(b);
-      if(q[0])u.shell.color.set(q[0]);else u.shell.color.copy(u.color).multiplyScalar(.3).addScalar(.01); u.shell.metalness=q[1];u.shell.roughness=q[2];u.u.pat.value=['glow','scan','cell','pulse'].indexOf(b.trail); for(const c of [u.body,u.ref])c.userData.rig.userData.man(state!=='garage');
+      if(q[0])u.shell.color.set(q[0]);else u.shell.color.copy(u.color).multiplyScalar(.3).addScalar(.01); u.shell.metalness=q[1];u.shell.roughness=q[2];u.u.pat.value=['glow','scan','cell','pulse'].indexOf(b.trail); for(const c of [u.body,u.ref])c.userData.rig.userData.man(!inBay());
       u.glow.color.copy(u.color).multiplyScalar(3.2).addScalar(.35);u.low.color.copy(u.color).multiplyScalar(.55);u.bGlow.color.copy(u.glow.color);u.bLow.color.copy(u.low.color);u.f.fE.value.copy(u.glow.color);u.formed=null;U.bc.value[i].copy(u.color);u.done=0;u.g.instanceCount=0});build.rib.color.copy(env).multiplyScalar(1.5).addScalar(.12);shake=0},
     at(r){V.set(r.x,r.y+3.4,r.z).project(cams[0]);return V.z<1&&Math.abs(V.x)<1.05&&Math.abs(V.y)<1.05?[(V.x+1)/2*innerWidth,(1-V.y)/2*innerHeight]:null},
-    rebuild(){if(!calm)units[0].build=0}, turn(a){garA-=a;garIdle=0},
+    rebuild(i=0){if(!calm)units[i].build=0}, turn(a){garA-=a;garIdle=0},
     slower(){if(ratio>.7){ratio=Math.max(.7,ratio*.8);size()}},
     draw(dt){
-      U.t.value+=dt; const inBay=state==='garage', cap=state==='menu'||inBay?0:1; bay.visible=inBay; for(const o of arena)o.visible=!inBay;
+      U.t.value+=dt; const stand=inBay(), cap=state==='menu'||stand?0:1; bay.visible=stand; for(const o of arena)o.visible=!stand;
       const back=introT>=INTRO?0:introBack(introT);
       units.forEach((u,i)=>{const r=riders[i],on=!!r,show=on&&!(r.gone&&r.sink<=0); for(const m of u.walls)m.visible=show&&introT>=INTRO; u.bike.visible=on&&r.alive; if(on){const k=1.4-back;U.bp.value[i].set(r.x-Math.sin(r.h)*k,r.y,r.z-Math.cos(r.h)*k,r.alive?.3+.7*ease(LEAP,FORM,introT)+1.3*Math.exp(-Math.pow((introT-FORM-.35)*3,2)):0)}else U.bp.value[i].w=0; if(!on) return;
         u.bike.position.set(r.x+Math.sin(r.h)*back,r.y,r.z+Math.cos(r.h)*back);
@@ -748,8 +750,8 @@ function build(){
       for(let i=0;i<views;i++){
         const cam=cams[i], r=riders[isPad()?me:isHost()?Math.max(0,riders.findIndex(q=>q.human)):i]; let x=0,y=0,w=W,h=Hh; if(views>1){if(stack){h=Hh>>1;y=i?0:Hh-h}else{w=W>>1;x=i?W-w:0}}
         cam.aspect=w/h; cam.clearViewOffset();
-        if(state==='menu'||inBay){U.hz.value=1;U.clear.value=0} if(inBay){ garIdle+=dt; if(garIdle>1.5&&!calm) garA+=dt*.22; const port=w<h, d=port?10.5:8.8; cam.menu=null; cam.fov=port?50:44; cam.up.set(0,1,0);
-          cam.position.set(Math.sin(garA)*d,GARY+2.5,Math.cos(garA)*d); cam.lookAt(look.set(0,GARY+1.05,0)); if(port) cam.setViewOffset(w,h,0,h*.31,w,h); else cam.setViewOffset(w,h,-w*.19,0,w,h);
+        if(state==='menu'||stand){U.hz.value=1;U.clear.value=0} if(stand){ garIdle+=dt; if(garIdle>1.5&&!calm) garA+=dt*.22; const port=w<h, W0=net.show, n=W0?riders.length:1, near=W0&&W0.front>=0, a=W0?(calm?.55:.55+Math.sin(U.t.value*.25)*.3):garA; stage.d=W0?lerp(stage.d,near?8.6:7.6+n*2.1,1-Math.exp(-dt*3)):port?10.5:8.8; stage.x=W0?lerp(stage.x,near?riders[W0.front]?.x??0:0,1-Math.exp(-dt*3)):0; stage.z=W0?lerp(stage.z,near?-4.2:0,1-Math.exp(-dt*3)):0; if(W0) riders.forEach((r,i)=>{r.z=lerp(r.z,1.38-(near&&i===W0.front?4.6:0),1-Math.exp(-dt*3));r.cur.rz2=r.z;r.cur.rz1=r.z+8.6}); const d=stage.d; cam.menu=null; cam.fov=port?50:44; cam.up.set(0,1,0);
+          cam.position.set(stage.x+Math.sin(a)*d,GARY+2.5+(W0&&!near?n*.35:0),stage.z+(W0?-1:1)*Math.cos(a)*d); cam.lookAt(look.set(stage.x,GARY+1.05,stage.z)); if(port) cam.setViewOffset(w,h,0,h*.31,w,h); else cam.setViewOffset(w,h,-w*(W0?.25:.19),0,w,h);
         }else if(!cap){menuT+=dt*(calm?.3:1); const p=riders.find(q=>q.alive)||riders[0], a=menuT*.16+.6; eye.set(p.x-Math.sin(p.h)*1.4+Math.cos(a)*9,p.y+2.6+Math.sin(menuT*.2)*.8,p.z-Math.cos(p.h)*1.4+Math.sin(a)*9); cam.fov=w<h?72:52;
           if(!cam.menu){cam.position.copy(eye);look.set(p.x,p.y+1,p.z);cam.menu=p} if(cam.menu!==p){cam.menu=p;cam.position.copy(eye);look.set(p.x,p.y+1,p.z)}
           cam.position.copy(eye); look.set(p.x-Math.sin(p.h)*1.4,p.y+1.1,p.z-Math.cos(p.h)*1.4); cam.up.set(0,1,0); cam.lookAt(look); if(w>h) cam.setViewOffset(w,h,-w*.2,0,w,h); else cam.setViewOffset(w,h,0,h*.29,w,h);
@@ -781,7 +783,7 @@ function build(){
 /* ---------- Loop ---------- */
 let acc=0,last=0,slow=0,frames=0;
 function advance(dt){                          // game time only; drawing is separate
-  if(state==='paused'||state==='done') return 0; if(state==='garage') return dt;
+  if(state==='paused'||state==='done') return 0; if(inBay()) return dt;
   stateT+=dt; let k=1; if(!self.game?.auto) drive();
   if(state==='count'){
     const a=introT, slowmo=pace01(introT); introT=Math.min(INTRO,introT+dt*introRate*slowmo); const at=t=>a<t&&introT>=t;
@@ -798,7 +800,7 @@ function frame(now){
   requestAnimationFrame(frame); if(self.game?.hold) return;
   const raw=(now-last)/1000, dt=clamp(raw,0,.05); last=now; if(document.hidden) return;
   if(++frames>40&&raw<.5){slow=lerp(slow,raw,.05); if(slow>.027){view.slower();slow=.016;frames=0}}
-  netTick(raw); const g=advance(dt); view.draw(g); if(state!=='menu'&&state!=='garage') hud(); sfx.tick(isHost()?null:riders[isPad()?me:0],state==='play'||state==='over');
+  netTick(raw); const g=advance(dt); view.draw(g); if(state!=='menu'&&state!=='garage'){hud();sticks()}else tags(); sfx.tick(isHost()?null:riders[isPad()?me:0],state==='play'||state==='over');
 }
 
 /* ---------- Input ---------- */
@@ -807,10 +809,10 @@ const held=new Set(), touch=new Map();          // keys stay held across rounds
 function drive(){
   if(isHost()&&state!=='menu'){                 // a phone that has gone quiet lets go of everything
     const t=now(); for(const r of riders){const o=net.pads[net.seats[r.i]]; if(!r.human||!o) continue; const on=t-o.at<900; r.steer=on?o.s||0:0;r.brake=on&&!!o.b;r.boost=on&&!!o.o} return}
-  for(const r of riders){ if(isPad()?r.i!==me:!r.human) continue; let l=0,q=0; r.boost=!!r.tap; r.brake=false;
+  for(const r of riders){ if(isPad()?r.i!==me:!r.human) continue; let l=0,q=0; r.boost=r.brake=false;
     for(const c of held){const m=MAP[c]; if(cfg.mode==='duel'&&m[0]!==r.i) continue; if(m[1]==='l')l=1;else if(m[1]==='r')q=1;else r[m[1]]=true}
-    let tl=0,tr=0; for(const p of touch.values()) if(p.i===r.i){if(p.s<0)tl=1;else tr=1} if(tl&&tr) r.brake=true;
-    r.steer=clamp(q-l+(tl&&tr?r.last||0:tr-tl),-1,1); if(tl!==tr) r.last=tr-tl; }
+    let s=q-l; for(const p of touch.values()) if(p.i===r.i){s+=p.s;if(p.up)r.boost=true;if(p.down)r.brake=true}
+    r.steer=clamp(s,-1,1) }
 }
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
@@ -821,12 +823,25 @@ addEventListener('keydown',e=>{
   if(!(state==='play'||state==='count'||state==='over')||!MAP[e.code]) return; e.preventDefault(); held.add(e.code);
 });
 addEventListener('keyup',e=>held.delete(e.code));
-$('view').addEventListener('pointerdown',e=>{
-  if(state!=='play'&&state!=='count') return; e.preventDefault(); let i=isPad()?me:0,x=e.clientX/innerWidth;
-  if(cfg.mode==='duel'){if(innerWidth<=760&&innerHeight>innerWidth) i=e.clientY>innerHeight/2?1:0; else {i=x>.5?1:0;x=x*2-i}}
-  touch.set(e.pointerId,{i,s:x<.5?-1:1});
-});
+/* One thumb: the point where it lands is the middle of a stick. Up speeds up, sideways leans, down brakes; past the rim the middle follows the thumb,
+   so turning back is always a short move. */
+const RIM=62; let dragged=false;
+function grip(e){
+  if(state!=='play'&&state!=='count') return; e.preventDefault(); let i=isPad()?me:0;
+  if(cfg.mode==='duel') i=innerWidth<=760&&innerHeight>innerWidth?+(e.clientY>innerHeight/2):+(e.clientX>innerWidth/2);
+  touch.set(e.pointerId,{i,x:e.clientX,y:e.clientY,dx:0,dy:0,s:0,up:false,down:false});
+}
+function drag(e){
+  const p=touch.get(e.pointerId); if(!p){if(e.buttons&1&&e.target===$('view'))grip(e);return}   // a thumb that stayed down through the end of a round
+  let dx=e.clientX-p.x,dy=e.clientY-p.y; const d=Math.hypot(dx,dy); if(d>RIM){const k=1-RIM/d;p.x+=dx*k;p.y+=dy*k;dx-=dx*k;dy-=dy*k}
+  p.dx=dx;p.dy=dy; const a=Math.abs(dx); p.s=a<9?0:Math.sign(dx)*Math.round(Math.min(1,(a-9)/33)*8)/8; p.up=dy<(p.up?-16:-26); p.down=dy>(p.down?24:36); if(d>26) dragged=true;
+}
+$('view').addEventListener('pointerdown',grip); addEventListener('pointermove',drag);
 for(const t of ['pointerup','pointercancel']) addEventListener(t,e=>touch.delete(e.pointerId));
+function sticks(){
+  paneEls.forEach((e,i)=>{const id=isPad()?me:i,p=[...touch.values()].find(p=>p.i===id),idle=!p&&touchy&&!dragged&&(state==='play'||state==='count'&&introT>=INTRO); e.s.hidden=!p&&!idle; if(e.s.hidden) return;
+    e.s.className='stick'+(idle?' idle':p.up?' up':p.down?' down':''); e.s.style.left=p?p.x+'px':'';e.s.style.top=p?p.y+'px':'';e.k.style.transform=p?`translate(${p.dx}px,${p.dy}px)`:''});
+}
 $('opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const {k,v}=b.dataset;cfg[k]=v;save();paint();if(k==='theme'||k==='mode')view.reset();$(b.id)?.focus()});
 $('menu').querySelector('form').addEventListener('submit',e=>{e.preventDefault();sfx.init();startMatch()});
 $('bSkip').addEventListener('click',()=>{skip();$('bSkip').blur()});
@@ -848,7 +863,7 @@ $('bPause').addEventListener('click',()=>pause(state!=='paused'));
 $('bRes').addEventListener('click',()=>isPad()?state==='done'?askStart():pause(false):state==='done'?startMatch():pause(false));
 $('bMenu').addEventListener('click',()=>isPad()?leavePad():toMenu());
 $('bMute').addEventListener('click',()=>{cfg.mute=!cfg.mute;save();paint();if(sfx.ctx)sfx.out.gain.setTargetAtTime(cfg.mute?0:.5,sfx.ctx.currentTime,.03)});
-addEventListener('blur',()=>{held.clear();touch.clear();for(const r of riders) r.tap=false; if(!net.role) pause(true)});
+addEventListener('blur',()=>{held.clear();touch.clear(); if(!net.role) pause(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!isPad())pause(true);sfx.ctx?.suspend()}else sfx.ctx?.resume()});
 
 /* ---------- Phones ----------
@@ -877,22 +892,25 @@ let myPid=''; try{myPid=sessionStorage.getItem('riderpad')||''}catch{} if(!/^[a-
 function directRoom(){
   const none=async()=>{}, id=c=>'neon-wall-rider-'+c;
   return {direct:true,peers:()=>[],onPeers(){},presence:none,open(code,host){return new Promise((ok,fail)=>{
-    let peer=null,mine={},n=0,list=[],over=false,again=0; const all=new Map(), refresh=()=>{list=[...all.values()].filter(q=>q.presence)};
-    const hear=c=>{const q={peer:c.peer,c,last:0,presence:null};all.set(c,q);const end=()=>{if(all.delete(c))refresh()};
-      c.on('open',()=>{q.up=true});c.on('data',m=>{if(m&&typeof m==='object'&&m.n>q.last&&m.p&&typeof m.p==='object'){q.last=m.n;q.presence=m.p;refresh()}});c.on('close',end);c.on('error',end);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed'){end();c.close()}})};
-    const link={peers:()=>list,leave:async()=>{over=true;clearInterval(again);peer?.destroy()},presence:async p=>{for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];n++;for(const [c,q] of all)if(q.up&&c.open&&(c.dataChannel?.bufferedAmount||0)<65536)c.send({n,p:mine})}};
-    const call=()=>{if(!over&&peer.open&&!list.length){for(const c of all.keys())c.close();all.clear();hear(peer.connect(id(code),{reliable:false,serialization:'json'}))}};
+    let peer=null,mine={},n=0,list=[],over=false,again=0; const all=new Map(), knocks=new Map(), refresh=()=>{list=[...all.values()].filter(q=>q.presence)};
+    // The introduction arrives before the direct line is up, so the computer can name a phone the moment it has scanned. A phone that calls again replaces its old line.
+    const knock=c=>{const p=c.metadata?.pid,t=now(),k=knocks.get(p); if(typeof p!=='string'||!/^[a-z0-9]{8}$/.test(p)) return; for(const [o,q] of all)if(q.pid===p){all.delete(o);o.close()} refresh(); if(knocks.size>20)knocks.clear(); knocks.set(p,{first:k&&t-k.at<20000?k.first:t,at:t}); return p};
+    const hear=(c,pid)=>{const q={peer:c.peer,c,pid,last:0,presence:null};all.set(c,q);const end=()=>{if(all.delete(c))refresh()};
+      c.on('open',()=>{q.up=true;knocks.delete(pid)});c.on('data',m=>{if(m&&typeof m==='object'&&m.n>q.last&&m.p&&typeof m.p==='object'){q.last=m.n;q.presence=m.p;refresh()}});c.on('close',end);c.on('error',end);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed'){end();c.close()}})};
+    const link={peers:()=>list,knocks:()=>{const t=now();return [...knocks].filter(([,k])=>t-k.at<20000).map(([id,k])=>({id,slow:t-k.first>10000}))},leave:async()=>{over=true;clearInterval(again);peer?.destroy()},presence:async p=>{for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];n++;for(const [c,q] of all)if(q.up&&c.open&&(c.dataChannel?.bufferedAmount||0)<65536)c.send({n,p:mine})}};
+    const call=()=>{if(!over&&peer.open&&!list.length){for(const c of all.keys())c.close();all.clear();hear(peer.connect(id(code),{reliable:false,serialization:'json',metadata:{pid:myPid}}))}};
     try{peer=host?new Peer(id(code),self.PEER_OPTIONS):new Peer(self.PEER_OPTIONS)}catch(e){fail(e);return}
-    peer.on('open',()=>{ok(link);if(!host)call()}); peer.on('connection',c=>{if(host&&all.size<12)hear(c);else c.close()});
+    peer.on('open',()=>{ok(link);if(!host)call()}); peer.on('connection',c=>{const p=host&&knock(c); if(p&&all.size<12)hear(c,p);else c.close()});
     peer.on('error',e=>{if(e.type!=='peer-unavailable')fail(e)}); peer.on('disconnected',()=>{if(!over)setTimeout(()=>{if(!over&&!peer.destroyed)try{peer.reconnect()}catch{}},1500)});
-    if(!host) again=setInterval(call,5000);          // a phone that was locked or lost the network calls again
+    if(!host) again=setInterval(call,8000);          // a phone that was locked or lost the network calls again
     setTimeout(()=>fail(new Error('timeout')),15000);
   })}};
 }
 async function netStart(){
   lobbyChange(); net.room=self.Peer&&self.RTCPeerConnection?directRoom():null; net.ready=true;
-  if(net.room) net.room.onPeers(lobbyChange,()=>{net.dead=true;lobbyChange();drawLobby()}); lobbyChange(); if(net.role==='host') openRoom(); else if(net.role==='pad') joinRoom();
+  if(net.room) net.room.onPeers(lobbyChange,()=>{net.dead=true;lobbyChange();drawLobby()}); lobbyChange(); if(net.role==='host') openRoom(); else if(net.role==='pad') joinRoom(); else scanned();
 }
+function scanned(){const w=wanted(); if(!w||!net.room) return; if(!net.role) openPad(w); else if(w!==net.code) location.reload()}   // a scanned code connects by itself; its player then presses one button
 function lobbyChange(){                          // a phone that opened the page is offered the match that is waiting
   const b=$('bJoin'),w=wanted(),h=hosts(),t=h.find(p=>p.presence.code===w)||(net.room&&w?{presence:{code:w}}:null);
   b.hidden=!t&&!w; b.className=t?'go':'ghost'; delete b.dataset.code; if(t) b.dataset.code=t.presence.code;
@@ -901,7 +919,7 @@ function lobbyChange(){                          // a phone that opened the page
 const enter=code=>net.room.open(code,net.role==='host');
 function leaveNet(){
   if(!net.role) return; const l=net.link; if(l&&l!==net.room) l.leave().catch(()=>{}); net.room?.presence({role:null,code:null,at:null,s:null,i:null}).catch(()=>{});
-  net.role=null;net.link=null;net.seats=Array(SEATS).fill(null);net.looks=[];me=0;$('lobby').hidden=true;$('tags').replaceChildren();$('bMenu').textContent='回到主菜单';paint();lobbyChange();
+  net.role=null;net.link=null;net.show=null;net.seats=Array(SEATS).fill(null);net.looks=[];me=0;$('lobby').hidden=true;$('tags').replaceChildren();$('bMenu').textContent='回到主菜单';paint();lobbyChange();
 }
 
 /* Host: the computer */
@@ -911,13 +929,24 @@ async function openRoom(){
   try{l=await enter(c)}catch(e){if(net.role!=='host'||net.code!==c) return; if(e.type==='unavailable-id'){net.code=rid(4);openRoom()}else{net.dead=true;drawLobby()} return}
   if(net.role==='host'&&net.code===c){net.link=l;drawLobby()} else l.leave();
 }
+// Phones that have scanned: some still connecting, some connected (here) whose player has not pressed join yet
+const waiting=()=>[...[...net.near||[]].filter(([,o])=>now()-o.at<2500).map(([id])=>({id,here:true})),...(net.link?.knocks?.()||[])].filter(k=>!net.seats.includes(k.id));
+const tuning=()=>net.seats.filter(id=>id&&net.pads[id]?.tune);
+const parts=b=>PARTS.map(([k,,v])=>v[b[k]]).join('、')+'，'+TUNES.map(([k,n])=>n+' '+b[k]).join('，');
+function showBay(){                              // everyone who has joined has a bike on the stand; the one being changed comes to the front
+  const list=state==='menu'&&!$('lobby').hidden?net.seats.map((id,i)=>id&&{id,seat:i,look:{...net.looks[i]}}).filter(Boolean):[], was=net.show; $('lobby').classList.toggle('bay',!!list.length);
+  if(!list.length){if(was){net.show=null;if(state==='menu'){setup(true);paint()}} return}
+  const who=list.map(q=>q.id).join(), key=who+JSON.stringify(list), last=tuning().sort((a,b)=>net.pads[b].tuneAt-net.pads[a].tuneAt)[0], front=list.findIndex(q=>q.id===last);
+  if(was?.key===key){was.front=front;return} net.show={list,who,key,front};
+  if(was?.who!==who) stand(list.length); view.reset(); list.forEach((q,i)=>{if(JSON.stringify(was?.list.find(o=>o.id===q.id)?.look)!==JSON.stringify(q.look)) view.rebuild(i)});
+}
 function drawLobby(){
   if(net.role!=='host'||$('lobby').hidden) return; const off=net.ready&&(!net.room||net.dead), url=`${location.origin}${location.pathname}#join-${net.code}`; $('lobby').classList.toggle('off',!!off); $('lT').textContent='手机多人';
-  $('lTip').textContent=off?'连不上配对服务器。请检查网络，返回后再试一次。':!net.link?'正在打开房间…':'用手机相机扫码，点“加入房间”就能玩，不用登录。最好和电脑连同一个 Wi-Fi。'; if(off) return;
+  $('lTip').textContent=off?'连不上配对服务器。请检查网络，返回后再试一次。':!net.link?'正在打开房间…':'用手机相机扫码，再点“加入房间”，不用登录。手机和电脑请连同一个 Wi-Fi。'; if(off) return;
   if(net.qr!==url){net.qr=url;const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;$('qr').innerHTML=`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path fill="#000" d="${d}"/></svg>`}
   $('lCode').innerHTML='房间号 <b></b>'; $('lCode').lastChild.textContent=net.code.toUpperCase(); roster();
-  $('seats').innerHTML='<li><b></b><span></span></li>'.repeat(SEATS); net.seats.forEach((id,i)=>{const li=$('seats').children[i],p=id&&net.pads[id];li.className=p?'on':'';if(p)li.firstChild.style.color=COLORS[net.looks[i].color][1];li.firstChild.textContent='玩家 '+(i+1);li.lastChild.textContent=p?`已连接${p.rtt?`，延迟 ${p.rtt} 毫秒`:''}`:'等待扫码'});
-  const n=net.seats.filter(Boolean).length,bots=net.looks.length-n; $('bStart').disabled=!n; $('bStart').firstChild.textContent=!n?'等手机加入':bots?`开始，另加 ${bots} 台程序`:'开始对战';
+  showBay(); $('seats').innerHTML='<li><b></b><span></span></li>'.repeat(SEATS); const wait=waiting(); net.seats.forEach((id,i)=>{const li=$('seats').children[i],p=id&&net.pads[id],k=!p&&wait.shift(),d=now()-(net.since?.[id]??-1e9);li.className=p?'on':k?'wait':'';if(p&&d<1200){li.classList.add('new');li.style.animationDelay=-d+'ms'}if(p)li.firstChild.style.color=COLORS[net.looks[i].color][1];li.firstChild.textContent='玩家 '+(i+1);li.lastChild.textContent=p?.tune?'正在车库改装':p?`已就绪${p.rtt?`，延迟 ${p.rtt} 毫秒`:''}`:k?k.here?'已扫码，等玩家点加入':k.slow?'连不上，请和电脑连同一个 Wi-Fi':'已扫码，正在连接…':'等待扫码';if(p?.tune){const e=document.createElement('small');e.textContent=parts(p.bike);li.append(e)}});
+  const n=net.seats.filter(Boolean).length,bots=net.looks.length-n; $('bStart').disabled=!n; $('bStart').firstChild.textContent=!n?'等手机加入':tuning().length?'不等改装，直接开始':bots?`开始，另加 ${bots} 台程序`:'开始对战';
 }
 function roster(){                               // who rides what this round; every rider gets a light colour that can be told from the others
   const n=Math.max(1+ +cfg.foes,net.seats.findLastIndex(Boolean)+1,2), spare=(cfg.theme==='ember'?['red','white','gold','violet']:['cyan','orange','green','pink']).concat(HUES.slice(1)), used=[];
@@ -934,23 +963,25 @@ function snapshot(){
   let i=net.bf||0,at=net.bfAt||0; if(i>=riders.length||at>=riders[i].vs.length){i=(i+1)%riders.length;at=0} S.b=[i,at,riders[i].vs.slice(at,at+61).join('')]; net.bf=i;net.bfAt=at+60;   // slices share a corner, so no piece of wall is skipped
   return S;
 }
-function sendHost(){const t=now(); net.link?.presence({role:'host',code:net.code,seats:net.seats,e:net.seats.map(id=>id?[net.pads[id].ts,t-net.pads[id].at]:0),s:snapshot()}).catch(()=>{})}
+function sendHost(){const t=now(); net.link?.presence({role:'host',code:net.code,seats:net.seats,t:tuning().length,e:net.seats.map(id=>id?[net.pads[id].ts,t-net.pads[id].at]:0),s:snapshot()}).catch(()=>{})}
 function hostTick(raw){
-  const l=net.link; if(!l) return; const t=now(), here=new Set();
-  for(const q of l.peers()){const i=q.presence; if(q.sameTab||i.role!=='pad'||i.code!==net.code||typeof i.pid!=='string'||!/^[a-z0-9]{8}$/.test(i.pid)) continue;
+  const l=net.link; if(!l) return; const t=now(), here=new Set(); let redraw=false;
+  for(const q of l.peers()){const i=q.presence; if(q.sameTab||i.role!=='pad'||i.code!==net.code||typeof i.pid!=='string'||!/^[a-z0-9]{8}$/.test(i.pid)) continue; const near=net.near||(net.near=new Map());
+    if(i.ready!==1){const o=near.get(i.pid); if(!o||o.ts!==i.i?.ts){if(near.size>20)near.clear();near.set(i.pid,{ts:i.i?.ts,at:t})} continue} near.delete(i.pid);
     const o=net.pads[i.pid]||(net.pads[i.pid]={ts:0,at:t,seen:t,s:0,bike:stock()}), inp=i.i&&typeof i.i==='object'?i.i:null; if(t-o.at<2500||(inp&&inp.ts!==o.ts)){here.add(i.pid);o.seen=t}   // a locked phone stays in the room but falls silent
-    if(!inp||inp.ts===o.ts) continue;
-    o.ts=num(inp.ts,0,1e12);o.at=t;o.rtt=Math.round(num(inp.rtt,0,9999));o.s=num(inp.s,-1,1);o.b=inp.b===1;o.o=inp.o===1;if(inp.k!==o.k){o.k=inp.k;o.bike=unpackBike(inp.k)}
-    const g=num(inp.g,0,1e9); if(o.g!==undefined&&g>o.g&&net.seats.includes(i.pid)&&(!$('lobby').hidden||state==='done')){o.g=g;startMatch()} o.g=g}
-  let changed=false; net.seats.forEach((id,i)=>{if(id&&!here.has(id)&&t-net.pads[id].seen>(state==='menu'?1500:5000)){net.seats[i]=null;changed=true;if(state!=='menu'&&riders[i])riders[i].human=false}});   // its bike rides on by itself
-  for(const id of here) if(!net.seats.includes(id)){const f=net.seats.indexOf(null);if(f>=0){net.seats[f]=id;changed=true}}
+    if(!inp||inp.ts===o.ts) continue; const tune=i.gar===1; if(tune!==!!o.tune){o.tune=tune;o.tuneAt=t;redraw=true;if(!tune)sfx.beep(true)}
+    o.ts=num(inp.ts,0,1e12);o.at=t;o.rtt=Math.round(num(inp.rtt,0,9999));o.s=num(inp.s,-1,1);o.b=inp.b===1;o.o=inp.o===1;if(inp.k!==o.k){redraw=true;o.tuneAt=t;o.k=inp.k;o.bike=unpackBike(inp.k)}
+    const g=num(inp.g,0,1e9); if(o.g!==undefined&&g>o.g&&net.seats.includes(i.pid)&&!tuning().length&&(!$('lobby').hidden||state==='done')){o.g=g;startMatch()} o.g=g}
+  let changed=redraw; net.seats.forEach((id,i)=>{if(id&&!here.has(id)&&t-net.pads[id].seen>(state==='menu'?1500:5000)){net.seats[i]=null;changed=true;if(state!=='menu'&&riders[i])riders[i].human=false}});   // its bike rides on by itself
+  for(const id of here) if(!net.seats.includes(id)){const f=net.seats.indexOf(null);if(f>=0){net.seats[f]=id;changed=true;(net.since||(net.since={}))[id]=t;if(state==='menu')sfx.beep(true)}}
   net.alone=net.seats.some(Boolean)?0:(net.alone||0)+raw; if(state!=='menu'&&net.alone>2){$('pause').hidden=true;$('hud').hidden=true;$('bPause').hidden=true;$('tags').replaceChildren();go('menu');setup(true);paint();openLobby()}
+  const w=JSON.stringify(waiting()); if(w!==net.wait){net.wait=w;changed=true}
   net.slow=(net.slow||0)+raw; if(changed||net.slow>.5){net.slow=0;drawLobby()}
   net.due=(net.due||0)-raw; if(net.due<=0){net.due=.04;sendHost()}
 }
 
 /* Pad: a phone */
-function openPad(code){sfx.init();Object.assign(net,{role:'pad',code,g:0,rtt:.12,last:null,lastRound:-1,at:now(),t0:now(),link:null,seat:-1,hist:[],lost:false,full:false});cfg.mode='phone';$('menu').hidden=true;$('lobby').hidden=false;$('lobby').className='sheet pad';drawPad();joinRoom()}
+function openPad(code){Object.assign(net,{role:'pad',in:false,code,g:0,rtt:.12,last:null,lastRound:-1,at:now(),t0:now(),link:null,seat:-1,hist:[],lost:false,full:false});cfg.mode='phone';$('menu').hidden=true;$('lobby').hidden=false;$('lobby').className='sheet pad';drawPad();joinRoom()}
 async function joinRoom(){
   if(!net.room) return; const c=net.code, mine=()=>net.role==='pad'&&net.code===c; let l;
   try{l=await enter(c)}catch{if(mine())setTimeout(()=>{if(mine()&&!net.link)joinRoom()},3000);return}
@@ -958,14 +989,17 @@ async function joinRoom(){
 }
 function leavePad(){cfg.mode='solo';if(wanted())try{location.hash=''}catch{} toMenu()}
 function drawPad(){
+  $('lobby').classList.toggle('gate',!net.in);
+  if(!net.in){$('lT').textContent=$('menu').querySelector('h1').textContent;$('lTip').textContent=$('menu').querySelector('form>p').textContent;$('bStart').disabled=false;$('bStart').firstChild.textContent='加入房间';return}
   const s=net.seat,lost=net.lost; $('lT').textContent=lost?'电脑断开了':s>=0?`你是玩家 ${s+1}`:'正在加入'; $('lCode').innerHTML='房间号 <b></b>';$('lCode').lastChild.textContent=net.code.toUpperCase();$('seats').innerHTML='';
-  $('lTip').textContent=lost?'等电脑重新打开房间，或返回再扫一次。':s>=0?(touchy?'按住屏幕左侧或右侧压弯，两侧同时按住刹车，右下角按钮加速。':'A / D 压弯，空格加速，S 刹车。'):net.full?'四个位置都有人了。有人离开后会自动补上。':now()-net.t0>12000?'还没连上。请确认手机和电脑在同一个 Wi-Fi，并且电脑上的房间还开着。':'正在连接电脑…';
-  $('bStart').disabled=s<0||lost; $('bStart').firstChild.textContent='开始对战';
+  $('lTip').textContent=lost?'等电脑重新打开房间，或返回再扫一次。':s>=0?'电脑上已显示你就绪。'+(touchy?'手指往上拖加速，往左或往右拖转弯，往下拖刹车。':'A / D 压弯，空格加速，S 刹车。'):net.full?'四个位置都有人了。有人离开后会自动补上。':now()-net.t0>12000?'还没连上。请确认手机和电脑在同一个 Wi-Fi，并且电脑上的房间还开着。':'正在连接电脑…';
+  const busy=s>=0&&!lost&&num(net.last?.t,0,SEATS)>0; $('bStart').disabled=s<0||lost||busy; $('bStart').firstChild.textContent=busy?'等其他玩家确认摩托':'开始对战';
 }
 function sendPad(){
   const r=state!=='menu'&&state!=='garage'?riders[me]:null; net.due=.05;
-  net.link?.presence({role:'pad',code:net.code,pid:myPid,i:{ts:now(),rtt:Math.round(net.rtt*1000),s:r?r.steer:0,b:r?.brake?1:0,o:r?.boost?1:0,g:net.g,k:packBike(cfg.bikes[0])}}).catch(()=>{});
+  net.link?.presence({role:'pad',code:net.code,pid:myPid,ready:net.in?1:0,gar:state==='garage'?1:0,i:{ts:now(),rtt:Math.round(net.rtt*1000),s:r?r.steer:0,b:r?.brake?1:0,o:r?.boost?1:0,g:net.g,k:packBike(cfg.bikes[0])}}).catch(()=>{});
 }
+function joinIn(){sfx.init();net.in=true;net.t0=now();drawPad();sendPad()}
 function askStart(){net.g++;sendPad()}
 function padTick(raw){
   if(!net.link) return; const t=now(), h=net.link.peers().find(p=>!p.sameTab&&p.presence.role==='host'&&p.presence.code===net.code&&p.presence.s), q=h?.presence;
@@ -973,7 +1007,7 @@ function padTick(raw){
     if(s!==net.seat){net.seat=s;if(s>=0){me=s;net.lastRound=-1} drawPad()}
     if(s>=0){const e=q.e?.[s]; let lead=net.rtt; if(Array.isArray(e)&&e[0]){lead=clamp((t-num(e[0],0,1e12)-num(e[1],0,1e4))/1000,0,1);net.rtt=lerp(net.rtt,lead,.12)} try{apply(q.s,t,Math.min(lead,.4))}catch(err){console.error(err)}}
     else if(state!=='menu'&&state!=='garage') backToWait()}
-  if(t-net.at>4000&&!net.lost){net.lost=true;if(state!=='garage')backToWait()}
+  if(net.last&&t-net.at>4000&&!net.lost){net.lost=true;if(state!=='garage')backToWait()}
   net.due=(net.due||0)-raw; if(net.due<=0) sendPad();
 }
 function backToWait(){$('hud').hidden=true;$('pause').hidden=true;$('bPause').hidden=true;$('lobby').hidden=false;net.lastRound=-1;msg('');say('');go('menu');setup(true);paint();view.reset();drawPad()}
@@ -1017,18 +1051,18 @@ function padStep(dt){                            // between two pictures from th
 }
 function netTick(raw){if(net.role==='host')hostTick(raw);else if(net.role==='pad'){padTick(raw);if(!$('lobby').hidden&&(net.pt=(net.pt||0)+raw)>.5){net.pt=0;drawPad()}}}
 function tags(){                                 // names that float over the bikes on the computer's screen
-  const box=$('tags'),show=net.role==='host'&&state!=='menu'&&introT>=INTRO; if(box.hidden!==!show) box.hidden=!show; if(!show) return;
+  const box=$('tags'),show=net.role==='host'&&(state!=='menu'||net.show)&&introT>=INTRO; if(box.hidden!==!show) box.hidden=!show; if(!show) return;
   while(box.children.length<riders.length) box.append(document.createElement('b')); while(box.children.length>riders.length) box.lastChild.remove();
-  riders.forEach((r,i)=>{const e=box.children[i],p=r.alive&&view.at(r); e.hidden=!p; if(p){const n=(r.human?'玩家 ':'程序 ')+(i+1)+(floorOf(r.y)?' 下层':'');if(e.textContent!==n)e.textContent=n;e.className=r.human?'':'bot';e.style.color=COLORS[net.looks[i].color][1];e.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`}});
+  riders.forEach((r,i)=>{const e=box.children[i],p=r.alive&&view.at(r); e.hidden=!p; if(p){const q=net.show?.list[i],n=q?'玩家 '+(q.seat+1):(r.human?'玩家 ':'程序 ')+(i+1)+(floorOf(r.y)?' 下层':'');if(e.textContent!==n)e.textContent=n;e.className=r.human||q?'':'bot';e.style.color=COLORS[(q?q.look:net.looks[i]).color][1];e.style.transform=`translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`}});
 }
 $('bJoin').addEventListener('click',()=>{const c=$('bJoin').dataset.code;if(c)openPad(c)});
-$('bStart').addEventListener('click',()=>isPad()?askStart():startMatch());
+$('bStart').addEventListener('click',()=>isPad()?net.in?askStart():joinIn():startMatch());
 $('bLeave').addEventListener('click',()=>isPad()?leavePad():toMenu());
 $('bTune').addEventListener('click',()=>{gar=0;$('lobby').hidden=true;openGarage()});
-addEventListener('hashchange',lobbyChange);
+addEventListener('hashchange',()=>{lobbyChange();scanned()});
 
 paint();
-try{ build(); setup(true); self.game={hold:false,advance,draw:d=>{view.draw(d);if(state!=='menu'&&state!=='garage')hud()},get state(){return state},get riders(){return riders},get score(){return score},get clock(){return clock},get introT(){return introT},openGarage,cfg,startMatch,net,netTick,get me(){return me},think,SKILL,RAMPS,ground,area}; requestAnimationFrame(t=>{last=t;frame(t)}); netStart() }
+try{ build(); setup(true); self.game={hold:false,advance,draw:d=>{view.draw(d);if(state!=='menu'&&state!=='garage')hud();else tags()},get state(){return state},get riders(){return riders},get score(){return score},get clock(){return clock},get introT(){return introT},openGarage,cfg,startMatch,net,netTick,sticks,view,get me(){return me},think,SKILL,RAMPS,ground,area}; requestAnimationFrame(t=>{last=t;frame(t)}); netStart() }
 catch(err){ console.error(err); $('oops').hidden=false }
 }
 </script>

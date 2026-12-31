@@ -55,8 +55,8 @@ fieldset>span{color:var(--dim)}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:15px}dt{font-weight:600}dd{margin:0;color:var(--dim)}
 #lobby{background:linear-gradient(0deg,#03070ce6,#03070c99)}#lobby>div{margin:auto;width:min(720px,100%);padding:20px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:center}
 #lobby h2{font:400 clamp(38px,7vw,56px)/1.1 var(--big);margin:0}#lobby p{margin:0;color:var(--dim)}#qr{grid-row:1/span 6;width:min(280px,38vw);background:#fff;padding:12px}#qr svg{display:block;width:100%}
-#lobby #lCode b{font:26px/1 var(--big);color:var(--ink);letter-spacing:.12em}#seats{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}#seats li{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;background:#ffffff14;color:var(--dim)}#seats li.on{color:var(--ink)}#seats li:first-child b{color:var(--p1)}#seats li+li b{color:var(--p2)}
-#bot p{margin:0 0 4px}#bot .seg button:disabled{opacity:.4}#lobby .go{margin:6px 0}#lobby.pad>div,#lobby.off>div{grid-template-columns:minmax(0,1fr);width:min(420px,100%);text-align:center}.pad #qr,.off #qr,.off #seats,.off #lCode,.off #bot,.off #bStart{display:none}.two-btn{display:flex;gap:8px}
+#lobby #lCode b{font:26px/1 var(--big);color:var(--ink);letter-spacing:.12em}#seats{list-style:none;margin:6px 0;padding:0;display:grid;gap:6px}#seats li{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;background:#ffffff14;color:var(--dim)}#seats li.on{color:var(--ink)}#seats li.wait{color:var(--ink);background:#ffffff24}#seats li.new{animation:joined 1.2s ease-out both}@keyframes joined{0%{background:var(--ink);color:#03070c}100%{background:#ffffff14;color:var(--ink)}}#seats li:first-child b{color:var(--p1)}#seats li+li b{color:var(--p2)}
+#bot p{margin:0 0 4px}#bot .seg button:disabled{opacity:.4}#lobby .go{margin:6px 0}#lobby.pad>div,#lobby.off>div{grid-template-columns:minmax(0,1fr);width:min(420px,100%);text-align:center}.gate #bLeave,.gate #bTune,.gate #lCode,.gate #seats,.gate #bot{display:none!important}.pad #qr,.off #qr,.off #seats,.off #lCode,.off #bot,.off #bStart{display:none}.two-btn{display:flex;gap:8px}
 @media(max-width:620px){#lobby>div{grid-template-columns:minmax(0,1fr);text-align:center}#qr{grid-row:auto;width:min(240px,70vw);margin:auto}}
 #pause{background:#03070ccc}#pause div{margin:auto;width:min(320px,86%);text-align:center}
 #pause h2{font:400 56px/1.1 var(--big);margin:0}#pause p{margin:6px 0 0}
@@ -578,23 +578,26 @@ let myPid=''; try{myPid=sessionStorage.getItem('discpad')||''}catch{} if(!/^[a-z
 function directRoom(){
   const none=async()=>{}, id=c=>'neon-disc-duel-'+c;
   return {direct:true,peers:()=>[],onPeers(){},presence:none,open(code,host){return new Promise((ok,fail)=>{
-    let peer=null,mine={},n=0,list=[],over=false,again=0; const all=new Map(), refresh=()=>{list=[...all.values()].filter(q=>q.presence)};
-    const hear=c=>{const q={peer:c.peer,c,last:0,presence:null};all.set(c,q);const end=()=>{if(all.delete(c))refresh()};
-      c.on('open',()=>{q.up=true});c.on('data',m=>{if(m&&typeof m==='object'&&m.n>q.last&&m.p&&typeof m.p==='object'){q.last=m.n;q.presence=m.p;refresh()}});c.on('close',end);c.on('error',end);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed'){end();c.close()}})};
-    const link={peers:()=>list,leave:async()=>{over=true;clearInterval(again);peer?.destroy()},presence:async p=>{for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];n++;for(const [c,q] of all)if(q.up&&c.open&&(c.dataChannel?.bufferedAmount||0)<65536)c.send({n,p:mine})}};
-    const call=()=>{if(!over&&peer.open&&!list.length){for(const c of all.keys())c.close();all.clear();hear(peer.connect(id(code),{reliable:false,serialization:'json'}))}};
+    let peer=null,mine={},n=0,list=[],over=false,again=0; const all=new Map(), knocks=new Map(), refresh=()=>{list=[...all.values()].filter(q=>q.presence)};
+    // The introduction arrives before the direct line is up, so the computer can name a phone the moment it has scanned. A phone that calls again replaces its old line.
+    const knock=c=>{const p=c.metadata?.pid,t=now(),k=knocks.get(p); if(typeof p!=='string'||!/^[a-z0-9]{8}$/.test(p)) return; for(const [o,q] of all)if(q.pid===p){all.delete(o);o.close()} refresh(); if(knocks.size>20)knocks.clear(); knocks.set(p,{first:k&&t-k.at<20000?k.first:t,at:t}); return p};
+    const hear=(c,pid)=>{const q={peer:c.peer,c,pid,last:0,presence:null};all.set(c,q);const end=()=>{if(all.delete(c))refresh()};
+      c.on('open',()=>{q.up=true;knocks.delete(pid)});c.on('data',m=>{if(m&&typeof m==='object'&&m.n>q.last&&m.p&&typeof m.p==='object'){q.last=m.n;q.presence=m.p;refresh()}});c.on('close',end);c.on('error',end);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed'){end();c.close()}})};
+    const link={peers:()=>list,knocks:()=>{const t=now();return [...knocks].filter(([,k])=>t-k.at<20000).map(([id,k])=>({id,slow:t-k.first>10000}))},leave:async()=>{over=true;clearInterval(again);peer?.destroy()},presence:async p=>{for(const k in p)if(p[k]===null)delete mine[k];else mine[k]=p[k];n++;for(const [c,q] of all)if(q.up&&c.open&&(c.dataChannel?.bufferedAmount||0)<65536)c.send({n,p:mine})}};
+    const call=()=>{if(!over&&peer.open&&!list.length){for(const c of all.keys())c.close();all.clear();hear(peer.connect(id(code),{reliable:false,serialization:'json',metadata:{pid:myPid}}))}};
     try{peer=host?new Peer(id(code),self.PEER_OPTIONS):new Peer(self.PEER_OPTIONS)}catch(e){fail(e);return}
-    peer.on('open',()=>{ok(link);if(!host)call()}); peer.on('connection',c=>{if(host&&all.size<12)hear(c);else c.close()});
+    peer.on('open',()=>{ok(link);if(!host)call()}); peer.on('connection',c=>{const p=host&&knock(c); if(p&&all.size<12)hear(c,p);else c.close()});
     peer.on('error',e=>{if(e.type!=='peer-unavailable')fail(e)}); peer.on('disconnected',()=>{if(!over)setTimeout(()=>{if(!over&&!peer.destroyed)try{peer.reconnect()}catch{}},1500)});
-    if(!host) again=setInterval(call,5000);          // a phone that was locked or lost the network calls again
+    if(!host) again=setInterval(call,8000);          // a phone that was locked or lost the network calls again
     setTimeout(()=>fail(new Error('timeout')),15000);
   })}};
 }
 async function netStart(){
   if(wanted()){$('bJoin').hidden=false;$('bJoin').textContent='正在连接电脑…'}
   net.room=self.Peer&&self.RTCPeerConnection?directRoom():null; net.ready=true;
-  if(net.room) net.room.onPeers(lobbyChange,()=>{net.dead=true;lobbyChange();drawLobby()}); lobbyChange(); if(net.role==='host') openRoom(); else if(net.role==='pad') joinRoom();
+  if(net.room) net.room.onPeers(lobbyChange,()=>{net.dead=true;lobbyChange();drawLobby()}); lobbyChange(); if(net.role==='host') openRoom(); else if(net.role==='pad') joinRoom(); else scanned();
 }
+function scanned(){const w=wanted(); if(!w||!net.room) return; if(!net.role) openPad(w); else if(w!==net.code) location.reload()}   // a scanned code connects by itself; its player then presses one button
 function lobbyChange(){                          // a phone that opened the page is offered the match that is waiting
   const b=$('bJoin'),w=wanted(),h=hosts(),t=h.find(p=>p.presence.code===w)||(net.room&&w?{presence:{code:w}}:null);
   if(t){b.hidden=false;b.textContent=`加入手机对战 ${t.presence.code.toUpperCase()}`;b.dataset.code=t.presence.code;b.className='go';b.innerHTML='<span></span>';b.firstChild.textContent=`加入手机对战 ${t.presence.code.toUpperCase()}`}
@@ -612,12 +615,14 @@ function openLobby(){if(net.room?.direct)net.dead=false;net.role='host';net.code
 async function openRoom(){
   if(!net.room||net.dead){drawLobby();return} const c=net.code; net.room.presence({role:'host',code:c,at:Date.now()}).catch(()=>{net.dead=true;drawLobby()}); let l; try{l=await enter(c)}catch(e){if(net.role!=='host'||net.code!==c) return; if(e.type==='unavailable-id'){net.code=rid(4);openRoom()}else{net.dead=true;drawLobby()} return} if(net.role==='host'&&net.code===c){net.link=l;drawLobby()} else if(l!==net.room) l.leave().catch(()=>{});
 }
+// Phones that have scanned: some still connecting, some connected (here) whose player has not pressed join yet
+const waiting=()=>[...[...net.near||[]].filter(([,o])=>now()-o.at<2500).map(([id])=>({id,here:true})),...(net.link?.knocks?.()||[])].filter(k=>!net.seats.includes(k.id));
 function drawLobby(){
   if(net.role!=='host'||$('lobby').hidden) return; const off=net.ready&&(!net.room||net.dead), url=`${location.origin}${location.pathname}#join-${net.code}`; $('lobby').classList.toggle('off',!!off); $('lT').textContent='手机对战';
-  $('lTip').textContent=off?'连不上配对服务器。请检查网络，返回后再试一次。':!net.link?'正在打开房间…':'用手机相机扫码，点“加入”就能玩，不用登录。最好和电脑连同一个 Wi-Fi。'; if(off) return;
+  $('lTip').textContent=off?'连不上配对服务器。请检查网络，返回后再试一次。':!net.link?'正在打开房间…':'用手机相机扫码，再点“加入房间”，不用登录。手机和电脑请连同一个 Wi-Fi。'; if(off) return;
   if(net.qr!==url){net.qr=url;const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x} ${y}h1v1h-1z`;$('qr').innerHTML=`<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges"><path fill="#000" d="${d}"/></svg>`}
   $('lCode').innerHTML='房间号 <b></b>'; $('lCode').lastChild.textContent=net.code.toUpperCase();
-  $('seats').innerHTML='<li><b></b><span></span></li>'.repeat(2); net.seats.forEach((id,i)=>{const li=$('seats').children[i],p=id&&net.pads[id];li.className=p?'on':'';li.firstChild.textContent='玩家 '+(i+1);li.lastChild.textContent=i&&cfg.p2==='bot'?RIVAL[cfg.level]:p?`已连接${p.rtt?`，延迟 ${p.rtt} 毫秒`:''}`:'等待扫码'});
+  $('seats').innerHTML='<li><b></b><span></span></li>'.repeat(2); const wait=waiting(); net.seats.forEach((id,i)=>{const li=$('seats').children[i],p=id&&net.pads[id],k=!p&&!(i&&cfg.p2==='bot')&&wait.shift(),d=now()-(net.since?.[id]??-1e9);li.className=p?'on':k?'wait':'';if(p&&d<1200){li.classList.add('new');li.style.animationDelay=-d+'ms'}li.firstChild.textContent='玩家 '+(i+1);li.lastChild.textContent=i&&cfg.p2==='bot'?RIVAL[cfg.level]:p?`已就绪${p.rtt?`，延迟 ${p.rtt} 毫秒`:''}`:k?k.here?'已扫码，等玩家点加入':k.slow?'连不上，请和电脑连同一个 Wi-Fi':'已扫码，正在连接…':'等待扫码'});
   drawRival(rival()); if(cfg.p2==='bot') $('seats').children[1].className='on';
   const n=net.seats.filter(Boolean).length; $('bStart').disabled=!n; $('bStart').style.opacity=n?1:.4; $('bStart').firstChild.textContent=n===1&&cfg.p2!=='bot'?'开始，另一位由电脑补上':n?'开始对战':'等手机加入';
 }
@@ -631,7 +636,8 @@ function snapshot(){
 }
 function hostTick(raw){
   const l=net.link; if(!l) return; const t=now(), here=new Set();
-  for(const q of l.peers()){const i=q.presence; if(q.sameTab||i.role!=='pad'||i.code!==net.code||typeof i.pid!=='string'||!/^[a-z0-9]{8}$/.test(i.pid)) continue; 
+  for(const q of l.peers()){const i=q.presence; if(q.sameTab||i.role!=='pad'||i.code!==net.code||typeof i.pid!=='string'||!/^[a-z0-9]{8}$/.test(i.pid)) continue; const near=net.near||(net.near=new Map());
+    if(i.ready!==1){const o=near.get(i.pid); if(!o||o.ts!==i.i?.ts){if(near.size>20)near.clear();near.set(i.pid,{ts:i.i?.ts,at:t})} continue} near.delete(i.pid); 
     const o=net.pads[i.pid]||(net.pads[i.pid]={c:null,ts:0,at:t,seen:t}), inp=i.i; if(t-o.at<2500||(inp&&inp.ts!==o.ts)){here.add(i.pid);o.seen=t}   // a locked phone stays in the room but falls silent
     if(!inp||typeof inp!=='object'||inp.ts===o.ts) continue;
     o.ts=num(inp.ts,0,1e12);o.at=t;o.rtt=Math.round(num(inp.rtt,0,9999));o.mx=num(inp.mx,-1,1);o.mz=num(inp.mz,-1,1);const m=Math.hypot(o.mx,o.mz);if(m>1){o.mx/=m;o.mz/=m}
@@ -640,22 +646,26 @@ function hostTick(raw){
       if(hit('b')&&!s&&!$('lobby').hidden)setRival(inp.bot);
       if(hit('g')&&(!$('lobby').hidden||state==='done')){o.c=c;startMatch()}} o.c=c}
   let changed=false; net.seats.forEach((id,i)=>{if(id&&!here.has(id)&&t-net.pads[id].seen>(state==='menu'?1500:4000)){net.seats[i]=null;changed=true}});
-  for(const id of here) if(!net.seats.includes(id)){const f=net.seats.indexOf(null);if(f>=0&&!(f&&cfg.p2==='bot')){net.seats[f]=id;changed=true}}
+  for(const id of here) if(!net.seats.includes(id)){const f=net.seats.indexOf(null);if(f>=0&&!(f&&cfg.p2==='bot')){net.seats[f]=id;changed=true;(net.since||(net.since={}))[id]=t;if(state==='menu')sfx.beep(true)}}
   if(state!=='menu') P.forEach((p,i)=>{const o=net.pads[net.seats[i]];p.human=!!o;if(!o) return;if(state==='play'){const q=t-o.at>900;p.mx=q?0:o.mx||0;p.mz=q?0:o.mz||0}if(o.want>0){o.want-=raw;if(p.held.length&&state==='play'&&p.alive){o.want=0;throwDisc(p)}}});
+  const w=JSON.stringify(waiting()); if(w!==net.wait){net.wait=w;changed=true}
   net.slow=(net.slow||0)+raw; if(changed||net.slow>.5){net.slow=0;drawLobby()}
   net.due=(net.due||0)-raw; if(net.due<=0){net.due=.04;l.presence({role:'host',code:net.code,seats:net.seats,e:net.seats.map(id=>id?net.pads[id].ts:0),b:rival(),s:snapshot()}).catch(()=>{})}
 }
 
 /* Pad: a phone */
-function openPad(code){sfx.init();net.role='pad';net.code=code;net.c={t:0,k:0,j:0,d:0,g:0,b:0};net.bot=null;net.rtt=.12;net.last=null;net.lastRound=-1;net.at=net.t0=now();net.link=null;net.lock={};net.dl=[0,0];net.aim=null;net.seat=-1;cfg.mode='phone';$('menu').hidden=true;$('lobby').hidden=false;$('lobby').className='sheet pad';drawPad();joinRoom()}
+function openPad(code){net.role='pad';net.in=false;net.code=code;net.c={t:0,k:0,j:0,d:0,g:0,b:0};net.bot=null;net.rtt=.12;net.last=null;net.lastRound=-1;net.at=net.t0=now();net.link=null;net.lock={};net.dl=[0,0];net.aim=null;net.seat=-1;cfg.mode='phone';$('menu').hidden=true;$('lobby').hidden=false;$('lobby').className='sheet pad';drawPad();joinRoom()}
 async function joinRoom(){if(!net.room) return; const c=net.code; let l; try{l=await enter(c)}catch{if(net.role==='pad'&&net.code===c)setTimeout(joinRoom,3000);return} if(net.role==='pad'&&net.code===c) net.link=l; else if(l!==net.room) l.leave().catch(()=>{})}
 function leavePad(){cfg.mode='solo';if(wanted())try{location.hash=''}catch{} toMenu()}
 function drawPad(){
-  const s=net.seat,lost=net.link&&now()-net.at>4000; $('lT').textContent=lost?'电脑断开了':s>=0?`你是玩家 ${s+1}`:net.full?'等待空位':'正在加入'; $('lCode').innerHTML='房间号 <b></b>';$('lCode').lastChild.textContent=net.code.toUpperCase();$('seats').innerHTML=''; const v=net.last?.b; drawRival(s===0&&!lost&&Object.hasOwn(RIVAL,v)?v:'');
-  $('lTip').textContent=lost?'等电脑重新打开房间，或返回再扫一次。':s>=0?'左下摇杆移动，点画面投碟。光圈缩到身上时按“接”。':net.full?(net.last?.b!=='phone'?'玩家 2 现在是电脑。要加入，请在电脑上改成手机。':'两个位置都有人了。有人离开后会自动补上。'):now()-net.t0>12000&&net.room?.direct?'还没连上。请确认手机和电脑在同一个 Wi-Fi，并且电脑上的房间还开着。':'正在连接电脑…'; $('bStart').disabled=s<0||lost; $('bStart').style.opacity=s<0||lost?.4:1; $('bStart').firstChild.textContent='开始对战';
+  $('lobby').classList.toggle('gate',!net.in);
+  if(!net.in){$('lT').textContent=$('menu').querySelector('h1').textContent;$('lTip').textContent=$('menu').querySelector('form>p').textContent;$('bStart').disabled=false;$('bStart').style.opacity=1;$('bStart').firstChild.textContent='加入房间';return}
+  const s=net.seat,lost=net.link&&net.last&&now()-net.at>4000; $('lT').textContent=lost?'电脑断开了':s>=0?`你是玩家 ${s+1}`:net.full?'等待空位':'正在加入'; $('lCode').innerHTML='房间号 <b></b>';$('lCode').lastChild.textContent=net.code.toUpperCase();$('seats').innerHTML=''; const v=net.last?.b; drawRival(s===0&&!lost&&Object.hasOwn(RIVAL,v)?v:'');
+  $('lTip').textContent=lost?'等电脑重新打开房间，或返回再扫一次。':s>=0?'电脑上已显示你就绪。左下摇杆移动，点画面投碟。光圈缩到身上时按“接”。':net.full?(net.last?.b!=='phone'?'玩家 2 现在是电脑。要加入，请在电脑上改成手机。':'两个位置都有人了。有人离开后会自动补上。'):now()-net.t0>12000&&net.room?.direct?'还没连上。请确认手机和电脑在同一个 Wi-Fi，并且电脑上的房间还开着。':'正在连接电脑…'; $('bStart').disabled=s<0||lost; $('bStart').style.opacity=s<0||lost?.4:1; $('bStart').firstChild.textContent='开始对战';
 }
-function sendPad(){const p=P[me]; if(net.link) net.link.presence({role:'pad',code:net.code,pid:myPid,i:{ts:now(),rtt:Math.round(net.rtt*1000),mx:rn(p.mx||0),mz:rn(p.mz||0),aim:net.aim,bot:net.bot,c:net.c}}).catch(()=>{})}
+function sendPad(){const p=P[me]; if(net.link) net.link.presence({role:'pad',code:net.code,pid:myPid,ready:net.in?1:0,i:{ts:now(),rtt:Math.round(net.rtt*1000),mx:rn(p.mx||0),mz:rn(p.mz||0),aim:net.aim,bot:net.bot,c:net.c}}).catch(()=>{})}
 function act(k,p){net.c={...net.c,[k]:net.c[k]+1}; const until=now()+net.rtt*1000+160; if(k==='t'){net.aim=p.aim.map(rn);const d=p.held[0];if(d)net.dl[d.i]=until} else net.lock[k]=until; sendPad()}
+function joinIn(){sfx.init();net.in=true;net.t0=now();drawPad();sendPad()}
 function askStart(){net.c={...net.c,g:net.c.g+1};sendPad()}
 function padTick(raw){
   if(!net.link) return; const t=now(), h=net.link.peers().find(p=>!p.sameTab&&p.presence.role==='host'&&p.presence.code===net.code&&p.presence.s), q=h?.presence;
@@ -701,10 +711,10 @@ function padAdvance(dt){                         // between two pictures from th
 }
 function netTick(raw){if(net.role==='host')hostTick(raw);else if(net.role==='pad'){padTick(raw);if(!$('lobby').hidden&&(net.pt=(net.pt||0)+raw)>.5){net.pt=0;drawPad()}}}
 $('bJoin').addEventListener('click',()=>{const c=$('bJoin').dataset.code;if(c)openPad(c)});
-$('bStart').addEventListener('click',()=>isPad()?askStart():startMatch());
+$('bStart').addEventListener('click',()=>isPad()?net.in?askStart():joinIn():startMatch());
 $('bot').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v) return; if(isPad()){net.bot=v;net.c={...net.c,b:net.c.b+1};sendPad()}else setRival(v);$('r-'+v)?.focus()});
 $('bLeave').addEventListener('click',()=>isPad()?leavePad():toMenu());
-addEventListener('hashchange',lobbyChange);
+addEventListener('hashchange',()=>{lobbyChange();scanned()});
 
 paint();
 try{build();setup(true);self.game={hold:false,advance,net,shoot:()=>shoot(P[me]),get me(){return me},netTick,get introT(){return introT},step,draw:(d)=>{view.draw(d,d);if(state!=='menu')hud(d)},cfg,startMatch,skip,setup,think,throwDisc,tryCatch,predict,bank,mouse,SKILL,get state(){return state},set state(v){state=v},get P(){return P},get D(){return D},get wins(){return wins}};netStart();requestAnimationFrame(t=>{last=t;frame(t)})}
