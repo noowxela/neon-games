@@ -336,6 +336,7 @@ let view, aimHit=false; const mouse={x:0,y:.05};
 // scene graph, so the game still moves, shows and hides them; only their rendering is replaced.
 function batchRigid(scene){
   let batches=null; const nm=new THREE.Matrix3();
+  let frustum,pm,sphere;
   const fits=g=>{if(!g||Object.keys(g.morphAttributes).length) return false; const k=Object.keys(g.attributes).sort().join('+'); return k==='normal+position+uv'&&!g.attributes.position.isInterleavedBufferAttribute;};
   const winding=o=>o.matrixWorld.determinant()<0;
   function geometry(b){
@@ -353,7 +354,10 @@ function batchRigid(scene){
     const g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
     g.setAttribute('uv',new THREE.BufferAttribute(uv,2)); g.setAttribute('batchPart',new THREE.BufferAttribute(part,1));
-    g.setIndex(new THREE.BufferAttribute(idx,1)); b.gs=gs; return g;
+    g.setIndex(new THREE.BufferAttribute(idx,1).setUsage(THREE.DynamicDrawUsage));
+    b.gs=gs; b.allIndex=idx.slice(); b.starts=new Uint32Array(gs.length+1); b.shown=new Int8Array(gs.length).fill(-1);
+    b.spheres=gs.map((partGeo,p)=>{if(!partGeo.boundingSphere)partGeo.computeBoundingSphere();b.starts[p+1]=b.starts[p]+(partGeo.index?partGeo.index.count:partGeo.attributes.position.count);return partGeo.boundingSphere;});
+    return g;
   }
   function patch(m){
     if(m.userData.rigidBatch) return m.userData.rigidBatch;
@@ -372,6 +376,7 @@ function batchRigid(scene){
   let idSeed=0x9e3779b9;
   const internal=fn=>{const random=Math.random; Math.random=()=>{idSeed=(idSeed+0x6D2B79F5)|0;let t=Math.imul(idSeed^idSeed>>>15,1|idSeed);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296;}; try{return fn();}finally{Math.random=random;}};
   function init(){
+    frustum=new THREE.Frustum();pm=new THREE.Matrix4();sphere=new THREE.Sphere();
     scene.updateMatrixWorld(true);
     const groups=new Map();
     scene.traverse(o=>{ if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isBatchedMesh||o.children.length||o.userData.noBatch) return;
@@ -393,7 +398,7 @@ function batchRigid(scene){
       for(const o of b.parts) o.layers.mask=0;
       scene.add(b.mesh); batches.push(b);}
   }
-  return function(){
+  return function(renderer,currentScene,camera){
     if(!batches) internal(init);
     for(const b of batches){
       let changed=false;
@@ -416,7 +421,29 @@ function batchRigid(scene){
         d[t+24]=n[6];d[t+25]=n[7];d[t+26]=n[8];
       }
       if(dirty) b.tex.needsUpdate=true;
-      b.mesh.visible=any;
+      // Keep the original per-part visibility and frustum culling: hidden or off-screen parts
+      // must not submit their vertices again.
+      if(camera){
+        pm.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(pm);
+        let indexDirty=false;
+        for(let i=0;i<b.parts.length;i++){
+          const o=b.parts[i];let show=b.state[i]===1;
+          if(show&&o.frustumCulled){sphere.copy(b.spheres[i]).applyMatrix4(o.matrixWorld);show=frustum.intersectsSphere(sphere);}
+          if(b.shown[i]!==(show?1:0)){b.shown[i]=show?1:0;indexDirty=true;}
+        }
+        if(indexDirty){
+          const index=b.mesh.geometry.index;let count=0;
+          for(let i=0;i<b.parts.length;i++)if(b.shown[i]){
+            const start=b.starts[i],end=b.starts[i+1];
+            index.array.set(b.allIndex.subarray(start,end),count);
+            count+=end-start;
+          }
+          b.mesh.geometry.setDrawRange(0,count);
+          index.clearUpdateRanges();
+          if(count>0){index.addUpdateRange(0,count);index.needsUpdate=true;}
+        }
+        b.mesh.visible=b.mesh.geometry.drawRange.count>0;
+      }else b.mesh.visible=any;
     }
   };
 }
