@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2712%27%20fill=%27%2303070c%27/%3E%3Cpath%20d=%27M16%2048V16h8l16%2020V16h8v32h-8L24%2028v20z%27%20fill=%27%235fe8ff%27/%3E%3C/svg%3E">
 <title>光墙飞车</title>
 <meta name="description" content="A 3D bike arena game: every bike leaves a wall of light behind it, and whoever hits one is out. Solo, split screen, or up to four phones that join by QR code.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -97,7 +98,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:1
 </div>
 <div id="btns">
   <button id="bSkip" type="button" hidden>跳过</button>
-  <button id="bMute" type="button" aria-label="声音开关"></button>
+  <button id="bMute" type="button" aria-label="静音"></button>
   <button id="bPause" type="button" aria-label="暂停" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 </div>
 <div id="menu" class="sheet"><form>
@@ -816,9 +817,9 @@ function drive(){
 }
 addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
-  if(e.code==='KeyM'){$('bMute').click();return}
+  if(e.code==='KeyM'){if(!e.repeat)$('bMute').click();return}
   if(state==='garage'){if(e.code==='Escape')closeGarage();return}
-  if(e.code==='Escape'||e.code==='KeyP'){pause(state!=='paused');return}
+  if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)pause(state!=='paused');return}
   if(e.code==='Enter'&&state==='count'&&e.target===document.body){skip();return}
   if(!(state==='play'||state==='count'||state==='over')||!MAP[e.code]) return; e.preventDefault(); held.add(e.code);
 });
