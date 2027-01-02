@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2712%27%20fill=%27%2303070c%27/%3E%3Cpath%20d=%27M16%2048V16h8l16%2020V16h8v32h-8L24%2028v20z%27%20fill=%27%235fe8ff%27/%3E%3C/svg%3E">
 <title>弹碟对决</title>
 <meta name="description" content="A 3D disc game: two players share a glass box that floats above a neon race track and throw glowing discs that bounce off the walls. Solo, split screen, or phones that join by QR code.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -77,7 +78,7 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:1
 </div>
 <div id="btns">
   <button id="bSkip" type="button" hidden>跳过</button>
-  <button id="bMute" type="button" aria-label="声音开关"></button>
+  <button id="bMute" type="button" aria-label="静音"></button>
   <button id="bPause" type="button" aria-label="暂停" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
 </div>
 <div id="menu" class="sheet"><form>
@@ -535,8 +536,8 @@ function drive(){
 const inGame=()=>state==='play'||state==='count'||state==='over';
 addEventListener('keydown',e=>{
   if(e.metaKey||e.altKey||(e.ctrlKey&&e.code!=='ControlLeft')) return;
-  if(e.code==='KeyM'){$('bMute').click();return}
-  if(e.code==='Escape'||e.code==='KeyP'){pause(state!=='paused');return}
+  if(e.code==='KeyM'){if(!e.repeat)$('bMute').click();return}
+  if(e.code==='Escape'||e.code==='KeyP'){if(!e.repeat)pause(state!=='paused');return}
   if(!inGame()) return; if(e.code==='Enter'&&e.target===document.body){skip();return}
   if(!own()&&cfg.mode!=='duel') return; const m=(own()?DO.solo:DO.duel)[e.code]; if(!m&&!MOVE[e.code]) return; e.preventDefault(); if(MOVE[e.code]) held.add(e.code); else if(!e.repeat&&state==='play'){drive();own()?m[1]===shoot?shoot(P[me]):doit({jump:'j',dash:'d',tryCatch:'k'}[m[1].name],m[1],P[me]):m[1](P[m[0]])}
 });
@@ -606,7 +607,7 @@ function lobbyChange(){                          // a phone that opened the page
 }
 const enter=code=>net.room.open(code,net.role==='host');
 function leaveNet(){
-  if(!net.role) return; const l=net.link; if(l&&l!==net.room) l.leave().catch(()=>{}); net.room?.presence({role:null,code:null,at:null,s:null,i:null}).catch(()=>{});
+  if(!net.role) return; net.session=(net.session||0)+1; const l=net.link; if(l&&l!==net.room) l.leave().catch(()=>{}); net.room?.presence({role:null,code:null,at:null,s:null,i:null}).catch(()=>{});
   net.role=null;net.link=null;net.seats=[null,null];me=0;$('lobby').hidden=true;$('bMenu').textContent='回到主菜单';paint();lobbyChange();
 }
 
@@ -654,8 +655,8 @@ function hostTick(raw){
 }
 
 /* Pad: a phone */
-function openPad(code){net.role='pad';net.in=false;net.code=code;net.c={t:0,k:0,j:0,d:0,g:0,b:0};net.bot=null;net.rtt=.12;net.last=null;net.lastRound=-1;net.at=net.t0=now();net.link=null;net.lock={};net.dl=[0,0];net.aim=null;net.seat=-1;cfg.mode='phone';$('menu').hidden=true;$('lobby').hidden=false;$('lobby').className='sheet pad';drawPad();joinRoom()}
-async function joinRoom(){if(!net.room) return; const c=net.code; let l; try{l=await enter(c)}catch{if(net.role==='pad'&&net.code===c)setTimeout(joinRoom,3000);return} if(net.role==='pad'&&net.code===c) net.link=l; else if(l!==net.room) l.leave().catch(()=>{})}
+function openPad(code){net.session=(net.session||0)+1;net.role='pad';net.in=false;net.code=code;net.c={t:0,k:0,j:0,d:0,g:0,b:0};net.bot=null;net.rtt=.12;net.last=null;net.lastRound=-1;net.at=net.t0=now();net.link=null;net.lock={};net.dl=[0,0];net.aim=null;net.seat=-1;cfg.mode='phone';$('menu').hidden=true;$('lobby').hidden=false;$('lobby').className='sheet pad';drawPad();joinRoom()}
+async function joinRoom(){if(!net.room) return; const c=net.code,t=net.session,mine=()=>net.role==='pad'&&net.code===c&&net.session===t; let l; try{l=await enter(c)}catch{if(mine()&&!net.link)setTimeout(()=>{if(mine()&&!net.link)joinRoom()},3000);return} if(mine()&&!net.link) net.link=l; else if(l!==net.room) l.leave().catch(()=>{})}
 function leavePad(){cfg.mode='solo';if(wanted())try{location.hash=''}catch{} toMenu()}
 function drawPad(){
   $('lobby').classList.toggle('gate',!net.in);
